@@ -17,6 +17,8 @@ let tickets = [
 const grid = document.getElementById("ticketGrid");
 const form = document.getElementById("ticketForm");
 
+
+
 // 1. ฟังก์ชันแสดงผล (Render) - โจทย์: เขียนให้สามารถแสดงผล Card ได้ถูกต้อง
 function render(data) {
   grid.innerHTML = "";
@@ -24,9 +26,9 @@ function render(data) {
     const card = document.createElement("div");
     card.className = `card ${item.priority}`;
     card.innerHTML = `
+            <p>#${item.id}</p>
             <h4>${item.title}</h4>
-            <p>สถานะ: ${item.status}</p>
-            <strong>ความสำคัญ: ${item.priority}</strong>
+            <p>${item.status.toUpperCase()}</p>
         `;
     grid.appendChild(card);
   });
@@ -35,7 +37,43 @@ function render(data) {
 // 2. โจทย์ Day 4: เขียนระบบ Validation และการเพิ่มข้อมูลลงใน Array 'tickets'
 form.addEventListener("submit", (e) => {
   e.preventDefault();
-  console.log("พนักงานต้องเขียน Logic การเพิ่มข้อมูลตรงนี้...");
+
+  const titleInput = document.getElementById("ticketTitle");
+  const priorityInput = document.getElementById("ticketPriority");
+  const status = "open"
+  const title = titleInput.value.trim();
+  const priority = priorityInput.value;
+
+  // validation
+  if (!title) {
+    alert("กรุณากรอก Title");
+    return;
+  } else if(title && title.length < 10){
+    alert("กรุณากรอก Title มากกว่า 10 ตัวอักษร");
+    return;
+  }
+
+  if (!priority || priority == "") {
+    alert("กรุณาระบุ Priority");
+    return;
+  } 
+
+  // สร้าง ticket ใหม่
+  const newTicket = {
+    id: tickets.length + 1,
+    title: title,
+    status: status,
+    priority: priority,
+  };
+
+  // เพิ่มเข้า array
+  tickets.push(newTicket);
+
+  // render ใหม่
+  render(tickets);
+
+  // reset form
+  form.reset();
 });
 
 // 3. โจทย์ Day 2-3: เขียนระบบ Search และ Filter
