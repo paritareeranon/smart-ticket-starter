@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DevTicket Starter | Stage 2 Assignment</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>🎟️ Ticket Dashboard</h1>
+        <p>Welcome, Developer Candidate</p>
+      </header>
+
+      <section class="controls">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="ค้นหา Ticket (พิมพ์อย่างน้อย 3 ตัว)..."
+        />
+        <select id="statusFilter">
+          <option value="all">ทั้งหมด</option>
+          <option value="open">Open</option>
+          <option value="resolved">Resolved</option>
+        </select>
+      </section>
+
+      <section class="form-box">
+        <h3>เพิ่ม Ticket ใหม่</h3>
+        <form id="ticketForm">
+          <input
+            type="text"
+            id="ticketTitle"
+            placeholder="หัวข้อปัญหา (อย่างน้อย 10 ตัวอักษร)"
+          />
+          <select id="ticketPriority">
+            <option value="">เลือกความสำคัญ</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <button type="submit">เพิ่มข้อมูล</button>
+          <div id="errorMsg" class="error"></div>
+        </form>
+      </section>
+
+      <div id="ticketGrid" class="ticket-grid"></div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
