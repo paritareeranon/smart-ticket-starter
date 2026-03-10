@@ -17,12 +17,29 @@ let tickets = [
 const grid = document.getElementById("ticketGrid");
 const form = document.getElementById("ticketForm");
 
+//promp AI "วิธีทำ id ให้เป็นเลข 5 หลักแบบไม่ซ้ำกัน"
+function generateId() {
+  let id;
 
+  do {
+    id = Math.floor(10000 + Math.random() * 90000);
+  } while (tickets.some(ticket => ticket.id === id));
+
+  return id;
+}
 
 // 1. ฟังก์ชันแสดงผล (Render) - โจทย์: เขียนให้สามารถแสดงผล Card ได้ถูกต้อง
 function render(data) {
   grid.innerHTML = "";
-  data.forEach((item) => {
+
+  //promp AI แสดง ticket แบบเรียง priority
+  const priorityOrder = { high: 1, medium: 2, low: 3 };
+
+  const sorted = [...data].sort(
+    (a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]
+  );
+
+  sorted.forEach((item) => {
     const card = document.createElement("div");
     card.className = `card ${item.priority}`;
     card.innerHTML = `
@@ -34,6 +51,7 @@ function render(data) {
   });
 }
 
+//promp AI "จะเพิ่ม input เข้าไปในตัวแปร ticket ยังไง"
 // 2. โจทย์ Day 4: เขียนระบบ Validation และการเพิ่มข้อมูลลงใน Array 'tickets'
 form.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -60,7 +78,7 @@ form.addEventListener("submit", (e) => {
 
   // สร้าง ticket ใหม่
   const newTicket = {
-    id: tickets.length + 1,
+    id: generateId(),
     title: title,
     status: status,
     priority: priority,
@@ -75,6 +93,7 @@ form.addEventListener("submit", (e) => {
   // reset form
   form.reset();
 });
+
 
 // 3. โจทย์ Day 2-3: เขียนระบบ Search และ Filter
 // Hint: ใช้ .filter() และ .toLowerCase()
