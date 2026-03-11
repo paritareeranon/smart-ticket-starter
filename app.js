@@ -16,6 +16,8 @@ let tickets = [
 
 const grid = document.getElementById("ticketGrid");
 const form = document.getElementById("ticketForm");
+const statusFilter = document.getElementById("statusFilter");
+const searchInput = document.getElementById("searchInput");
 
 //promp AI "วิธีทำ id ให้เป็นเลข 5 หลักแบบไม่ซ้ำกัน"
 function generateId() {
@@ -94,9 +96,45 @@ form.addEventListener("submit", (e) => {
   form.reset();
 });
 
-
 // 3. โจทย์ Day 2-3: เขียนระบบ Search และ Filter
 // Hint: ใช้ .filter() และ .toLowerCase()
+//promp AI "ต้องการ filter ตาม status"
+statusFilter.addEventListener("change", () => {
+  const selectedStatus = statusFilter.value;
+
+  if (selectedStatus === "all") {
+    render(tickets);
+    return;
+  }
+
+  const filtered = tickets.filter(
+    (ticket) => ticket.status === selectedStatus 
+  );
+
+  render(filtered);
+});
+
+//promp AI "ต้องการทำ Smart search โดยมีระบบ debouncing" 
+let debounceTimer;
+
+searchInput.addEventListener("input", () => {
+  clearTimeout(debounceTimer);
+
+  debounceTimer = setTimeout(() => {
+    const keyword = searchInput.value.trim().toLowerCase();
+
+    if (keyword.length < 1) {
+      render(tickets);
+      return;
+    }
+
+    const filtered = tickets.filter((ticket) =>
+      ticket.title.toLowerCase().includes(keyword)
+    );
+
+    render(filtered);
+  }, 400);
+});
 
 // 4. โจทย์ Day 5: เขียนระบบ Save/Load ข้อมูลจาก LocalStorage
 
