@@ -18,6 +18,8 @@ const grid = document.getElementById("ticketGrid");
 const form = document.getElementById("ticketForm");
 const statusFilter = document.getElementById("statusFilter");
 const searchInput = document.getElementById("searchInput");
+const titleInput = document.getElementById("ticketTitle");
+const priorityInput = document.getElementById("ticketPriority");
 
 //promp AI "วิธีทำ id ให้เป็นเลข 5 หลักแบบไม่ซ้ำกัน"
 function generateId() {
@@ -25,9 +27,13 @@ function generateId() {
 
   do {
     id = Math.floor(10000 + Math.random() * 90000);
-  } while (tickets.some(ticket => ticket.id === id));
+  } while (tickets.some((ticket) => ticket.id === id));
 
   return id;
+}
+
+function saveTickets() {
+  localStorage.setItem("tickets", JSON.stringify(tickets));
 }
 
 // 1. ฟังก์ชันแสดงผล (Render) - โจทย์: เขียนให้สามารถแสดงผล Card ได้ถูกต้อง
@@ -38,16 +44,24 @@ function render(data) {
   const priorityOrder = { high: 1, medium: 2, low: 3 };
 
   const sorted = [...data].sort(
-    (a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]
+    (a, b) => priorityOrder[a.priority] - priorityOrder[b.priority],
   );
 
   sorted.forEach((item) => {
     const card = document.createElement("div");
-    card.className = `card ${item.priority}`;
+    card.className = `card ${item.priority} ${item.status}`;
     card.innerHTML = `
             <p>#${item.id}</p>
-            <h4>${item.title}</h4>
-            <p>${item.status.toUpperCase()}</p>
+            <h4 class="${item.status === "resolved" ? "finished-title" : ""}">${item.title}</h4>
+            <p class="status-row">
+            ${item.status.toUpperCase()}
+
+            ${
+              item.status === "open"
+                ? `<button class="done-btn" onclick="markDone(${item.id})">Done</button>`
+                : `<button class="finished-btn" disabled>Finished</button>`
+            }
+            </p>    
         `;
     grid.appendChild(card);
   });
@@ -58,9 +72,7 @@ function render(data) {
 form.addEventListener("submit", (e) => {
   e.preventDefault();
 
-  const titleInput = document.getElementById("ticketTitle");
-  const priorityInput = document.getElementById("ticketPriority");
-  const status = "open"
+  const status = "open";
   const title = titleInput.value.trim();
   const priority = priorityInput.value;
 
@@ -68,7 +80,7 @@ form.addEventListener("submit", (e) => {
   if (!title) {
     alert("กรุณากรอก Title");
     return;
-  } else if(title && title.length < 10){
+  } else if (title.length < 10) {
     alert("กรุณากรอก Title มากกว่า 10 ตัวอักษร");
     return;
   }
@@ -76,7 +88,7 @@ form.addEventListener("submit", (e) => {
   if (!priority || priority == "") {
     alert("กรุณาระบุ Priority");
     return;
-  } 
+  }
 
   // สร้าง ticket ใหม่
   const newTicket = {
@@ -88,6 +100,8 @@ form.addEventListener("submit", (e) => {
 
   // เพิ่มเข้า array
   tickets.push(newTicket);
+
+  saveTickets();
 
   // render ใหม่
   render(tickets);
@@ -107,15 +121,15 @@ statusFilter.addEventListener("change", () => {
     return;
   }
 
-  const filtered = tickets.filter(
-    (ticket) => ticket.status === selectedStatus 
-  );
+  const filtered = tickets.filter((ticket) => ticket.status === selectedStatus);
 
   render(filtered);
 });
 
-//promp AI "ต้องการทำ Smart search โดยมีระบบ debouncing" 
+//promp AI "ต้องการทำ Smart search โดยมีระบบ debouncing"
 let debounceTimer;
+
+const SEARCH_DELAY = 400;
 
 searchInput.addEventListener("input", () => {
   clearTimeout(debounceTimer);
@@ -129,14 +143,33 @@ searchInput.addEventListener("input", () => {
     }
 
     const filtered = tickets.filter((ticket) =>
-      ticket.title.toLowerCase().includes(keyword)
+      ticket.title.toLowerCase().includes(keyword),
     );
 
     render(filtered);
-  }, 400);
+  }, SEARCH_DELAY);
 });
 
+function markDone(id) {
+  const ticket = tickets.find((t) => t.id === id);
+
+  if (!ticket) return;
+
+  ticket.status = "resolved";
+
+  saveTickets();
+  render(tickets);
+}
+
 // 4. โจทย์ Day 5: เขียนระบบ Save/Load ข้อมูลจาก LocalStorage
+function loadTickets() {
+  const saved = localStorage.getItem("tickets");
+
+  if (saved) {
+    tickets = JSON.parse(saved);
+  }
+}
 
 // เริ่มต้นแสดงผลครั้งแรก
+loadTickets();
 render(tickets);
