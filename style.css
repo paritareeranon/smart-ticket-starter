@@ -22,6 +22,7 @@ body {
 }
 
 .form-box {
+  display: flex;
   background: white;
   padding: 20px;
   border-radius: 8px;
@@ -29,14 +30,42 @@ body {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
+#ticketForm {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+#ticketTitle {
+  width: 635px;
+}
+
 .search-box {
   width: 88%;
+  padding: 8px;
+  border-radius: 5px;
+  border: 1px solid #e5e7eb;
+  outline: none;
 }
 
 .ticket-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 15px;
+}
+
+.submit-btn {
+  padding: 8px;
+  border-radius: 6px;
+  border: none;
+  background: #3498db;
+  color: white;
+  cursor: pointer;
 }
 
 /* โจทย์สำหรับพนักงาน: ให้แต่ง Class .card และ .badge ให้สวยงาม */
@@ -51,7 +80,7 @@ body {
 .high {
   border-radius: 8px;
   border-left: 5px solid red;
-} 
+}
 
 .medium {
   border-radius: 8px;
@@ -61,7 +90,44 @@ body {
 .low {
   border-radius: 8px;
   border-left: 5px solid green;
-} 
+}
+
+.resolved {
+  border-left: 5px solid #9ca3af;
+}
+
+.done-btn {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.done-btn:hover {
+  background-color: #218838;
+}
+
+.finished-title {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.finished-btn {
+  background: #ccc;
+  color: #666;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: not-allowed;
+}
 
 .error {
   color: var(--danger);
