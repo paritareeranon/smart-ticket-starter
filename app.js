@@ -104,7 +104,7 @@ form.addEventListener("submit", (e) => {
   saveTickets();
 
   // render ใหม่
-  render(tickets);
+  applyFilters();
 
   // reset form
   form.reset();
@@ -113,18 +113,26 @@ form.addEventListener("submit", (e) => {
 // 3. โจทย์ Day 2-3: เขียนระบบ Search และ Filter
 // Hint: ใช้ .filter() และ .toLowerCase()
 //promp AI "ต้องการ filter ตาม status"
-statusFilter.addEventListener("change", () => {
+statusFilter.addEventListener("change", applyFilters);
+
+function applyFilters() {
+  const keyword = searchInput.value.trim().toLowerCase();
   const selectedStatus = statusFilter.value;
 
-  if (selectedStatus === "all") {
-    render(tickets);
-    return;
+  let filtered = tickets;
+
+  if (keyword) {
+    filtered = filtered.filter((ticket) =>
+      ticket.title.toLowerCase().includes(keyword),
+    );
   }
 
-  const filtered = tickets.filter((ticket) => ticket.status === selectedStatus);
+  if (selectedStatus !== "all") {
+    filtered = filtered.filter((ticket) => ticket.status === selectedStatus);
+  }
 
   render(filtered);
-});
+}
 
 //promp AI "ต้องการทำ Smart search โดยมีระบบ debouncing"
 let debounceTimer;
@@ -135,18 +143,7 @@ searchInput.addEventListener("input", () => {
   clearTimeout(debounceTimer);
 
   debounceTimer = setTimeout(() => {
-    const keyword = searchInput.value.trim().toLowerCase();
-
-    if (keyword.length < 1) {
-      render(tickets);
-      return;
-    }
-
-    const filtered = tickets.filter((ticket) =>
-      ticket.title.toLowerCase().includes(keyword),
-    );
-
-    render(filtered);
+    applyFilters();
   }, SEARCH_DELAY);
 });
 
@@ -158,7 +155,7 @@ function markDone(id) {
   ticket.status = "resolved";
 
   saveTickets();
-  render(tickets);
+  applyFilters();
 }
 
 // 4. โจทย์ Day 5: เขียนระบบ Save/Load ข้อมูลจาก LocalStorage
